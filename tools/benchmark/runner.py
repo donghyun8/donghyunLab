@@ -47,8 +47,14 @@ class BenchmarkRecord:
     latency_mean_ms: float | None = None
     latency_p50_ms: float | None = None
     latency_p95_ms: float | None = None
+    latency_p99_ms: float | None = None
     latency_min_ms: float | None = None
     latency_max_ms: float | None = None
+    e2e_mean_ms: float | None = None
+    e2e_p50_ms: float | None = None
+    e2e_p95_ms: float | None = None
+    e2e_p99_ms: float | None = None
+    memory_format: str | None = None
     fps: float | None = None
     peak_vram_mb: float | None = None
     param_count_m: float | None = None
@@ -78,6 +84,62 @@ def cleanup_model_memory(adapter_or_model: Any | None = None, device: str = "cpu
         torch.cuda.synchronize()
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
+
+
+def collect_environment_metadata(device: str = "auto") -> dict[str, Any]:
+    """Collect reproducible Python, PyTorch, CUDA, cuDNN, and GPU hardware metadata."""
+    import platform
+    import sys
+
+    _ensure_env()
+    import torch
+
+    resolved = resolve_device(device)
+    try:
+        import torchvision
+
+        tv_version = str(torchvision.__version__)
+    except Exception:  # noqa: BLE001
+        tv_version = "unavailable"
+
+    cuda_avail = bool(torch.cuda.is_available())
+    gpu_name: str | None = None
+    gpu_vram_mib: int | None = None
+    gpu_cc: str | None = None
+    if cuda_avail:
+        idx = 0
+        if ":" in resolved:
+            try:
+                idx = int(resolved.split(":", 1)[1])
+            except ValueError:
+                idx = 0
+        props = torch.cuda.get_device_properties(idx)
+        gpu_name = str(props.name)
+        gpu_vram_mib = int(round(props.total_memory / (1024 * 1024)))
+        gpu_cc = f"{props.major}.{props.minor}"
+
+    return {
+        "python_version": platform.python_version(),
+        "python_executable_name": Path(sys.executable).name,
+        "os_platform": platform.platform(),
+        "cpu_processor": platform.processor() or platform.machine() or "unknown",
+        "torch_version": str(torch.__version__),
+        "torchvision_version": tv_version,
+        "cuda_available": cuda_avail,
+        "cuda_runtime_version": str(torch.version.cuda) if torch.version.cuda else None,
+        "cudnn_version": int(torch.backends.cudnn.version())
+        if torch.backends.cudnn.is_available()
+        else None,
+        "device_resolved": resolved,
+        "gpu_name": gpu_name,
+        "gpu_vram_mib": gpu_vram_mib,
+        "gpu_compute_capability": gpu_cc,
+        "tf32_matmul_enabled": bool(torch.backends.cuda.matmul.allow_tf32) if cuda_avail else False,
+        "tf32_cudnn_enabled": bool(torch.backends.cudnn.allow_tf32) if cuda_avail else False,
+        "cudnn_benchmark": bool(torch.backends.cudnn.benchmark),
+        "cudnn_deterministic": bool(torch.backends.cudnn.deterministic),
+        "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
 
 
 def _detect_hardware_name(device: str) -> str:
@@ -150,17 +212,21 @@ def measure_latency_and_vram(
         torch.cuda.reset_peak_memory_stats()
 
     latencies_ms: list[float] = []
+    e2e_latencies_ms: list[float] = []
     if use_cuda:
         for _ in range(int(measure_iters)):
             start_evt = torch.cuda.Event(enable_timing=True)
             end_evt = torch.cuda.Event(enable_timing=True)
+            t0 = time.perf_counter()
             start_evt.record()
             out = fn()
             end_evt.record()
             torch.cuda.synchronize()
+            t1 = time.perf_counter()
             if check_finite and not _output_is_finite(out):
                 raise FloatingPointError("Non-finite (NaN or Inf) values encountered during measurement.")
             latencies_ms.append(float(start_evt.elapsed_time(end_evt)))
+            e2e_latencies_ms.append((t1 - t0) * 1000.0)
         peak_vram_mb = float(torch.cuda.max_memory_allocated() / (1024.0 * 1024.0))
     else:
         for _ in range(int(measure_iters)):
@@ -169,17 +235,27 @@ def measure_latency_and_vram(
             t1 = time.perf_counter()
             if check_finite and not _output_is_finite(out):
                 raise FloatingPointError("Non-finite (NaN or Inf) values encountered during measurement.")
-            latencies_ms.append((t1 - t0) * 1000.0)
+            elapsed = (t1 - t0) * 1000.0
+            latencies_ms.append(elapsed)
+            e2e_latencies_ms.append(elapsed)
         peak_vram_mb = 0.0
 
     arr = np.asarray(latencies_ms, dtype=np.float64)
+    e2e_arr = np.asarray(e2e_latencies_ms, dtype=np.float64)
     mean_ms = float(np.mean(arr))
     return {
         "latency_mean_ms": round(mean_ms, 4),
         "latency_p50_ms": round(float(np.percentile(arr, 50)), 4),
         "latency_p95_ms": round(float(np.percentile(arr, 95)), 4),
+        "latency_p99_ms": round(float(np.percentile(arr, 99)), 4),
         "latency_min_ms": round(float(np.min(arr)), 4),
         "latency_max_ms": round(float(np.max(arr)), 4),
+        "e2e_mean_ms": round(float(np.mean(e2e_arr)), 4),
+        "e2e_p50_ms": round(float(np.percentile(e2e_arr, 50)), 4),
+        "e2e_p95_ms": round(float(np.percentile(e2e_arr, 95)), 4),
+        "e2e_p99_ms": round(float(np.percentile(e2e_arr, 99)), 4),
+        "warmup_iters": int(warmup_iters),
+        "measure_iters": int(measure_iters),
         "fps": round((1000.0 / max(mean_ms, 1e-9)) * int(batch_size), 3),
         "peak_vram_mb": round(peak_vram_mb, 3),
     }
@@ -317,8 +393,13 @@ class SequentialBenchmarkRunner:
                 latency_mean_ms=timing["latency_mean_ms"],
                 latency_p50_ms=timing["latency_p50_ms"],
                 latency_p95_ms=timing["latency_p95_ms"],
+                latency_p99_ms=timing["latency_p99_ms"],
                 latency_min_ms=timing["latency_min_ms"],
                 latency_max_ms=timing["latency_max_ms"],
+                e2e_mean_ms=timing["e2e_mean_ms"],
+                e2e_p50_ms=timing["e2e_p50_ms"],
+                e2e_p95_ms=timing["e2e_p95_ms"],
+                e2e_p99_ms=timing["e2e_p99_ms"],
                 fps=timing["fps"],
                 peak_vram_mb=timing["peak_vram_mb"],
                 param_count_m=param_m,

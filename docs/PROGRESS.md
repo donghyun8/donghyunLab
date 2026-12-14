@@ -13,7 +13,8 @@
 | Phase 4 | 사전학습 모델 레지스트리(`model_zoo/`), 4개 백엔드 통합 어댑터(`src/cvwb/models/`), 모델 프리페치 | Completed | `pytest tests/test_model_zoo.py -m "not slow"` 14/14 PASS, RTX 3070 7/7 프리페치(`825.65 MiB`)·추론 스모크 PASS, Opus 리뷰 `#33` 반영 |
 | Phase 5 | 커스텀 특징맵/커널/ERF/CAM/탐지/증강 인스펙터 및 순차 벤치마크 도구(`tools/`) | Completed | `pytest tests/test_visualizers.py tests/test_benchmark.py` 18/18 PASS, Opus 리뷰 `#35` 반영 |
 | Phase 6 | 학습 실험 노트북 01~04, `src/cvwb/datasets/loaders.py`, 로드맵 README 05~08 | Completed | 4개 노트북 작성·AST/어조/위생 검증 및 Opus 리뷰 `#43` 반영 완료 |
-| Phase 7 | 통합 테스트, RTX 3070 헤드리스 노트북 4종 전수 실행, 벤치마크/호환성 문서화, 공개 저장소 푸시 | Completed | `pytest tests -m "not slow"` 52/52 PASS, NB01~NB04 헤드리스 실행 0 오류, `docs/BENCHMARKS.md` 작성, `pre_push_check.py` PASS |
+| Phase 7 | 통합 테스트, RTX 3070 헤드리스 노트북 4종 전수 실행, 벤치마크/호환성 문서화, 공개 저장소 푸시 | Completed | `pytest tests -m "not slow"` 52/52 PASS, NB01~NB04 헤드리스 실행 0 오류, `docs/BENCHMARKS.md` 작성, `pre_push_check.py` PASS (`e8b0d6c`) |
+| Exp 01-01 | Robotics Perception 로드맵 수립 및 **Experiment 01-01 (Tensor Layout & Copy Analysis)** 구현·실측 | Completed | `tools/benchmark` 하위 호환 확장(`p99`/GPU vs E2E/`env_metadata`), Part A~D RTX 3070 + CPU 실측, 헤드리스 노트북 0 오류(`48s`), 전체 회귀 테스트·리뷰 `#79` 반영 완료 |
 
 ## Verified Artifacts & Measurements
 
@@ -58,6 +59,23 @@
   - `NB04` (`01_coco_detection_pipeline_analysis.ipynb`): PNG `10장`, Faster R-CNN `57.2%` mAP (FP16 `1.50x` 가속) vs DETR `47.1%` vs YOLO11n `45.6%` (`74.4 FPS`, `46.3 MB` VRAM), Pre/Post-NMS 및 Albumentations BBox 정합성 실측.
 - 상세 수치는 `docs/BENCHMARKS.md`에 기록하였다.
 
+### Robotics Perception — Experiment 01-01: Tensor Layout & Copy Analysis (`viz-tools`, `notebooks`, `infra`)
+
+- **재사용 감사 및 로드맵**: `docs/REPO_REUSE_AUDIT.md`, `experiments/README.md`, `notebooks/README.md` 연계 추가. `01_tensor_scope / Experiment 01-01`만 구현 완료했으며 **`02_detection_lab`~`07_edge_perception`은 계획 목록으로만 유지(미구현)**한다.
+- **공통 벤치마크 최소 확장 (`tools/benchmark/`)**: 기존 52개 테스트와 100% 하위 호환을 유지하면서 `latency_p99_ms`, CUDA Event GPU 시간 vs 동기화 End-to-End 벽시계 시간(`e2e_mean/p50/p95/p99_ms`), `memory_format`, `collect_environment_metadata()`를 추가하였다.
+- **실험 코드·노트북·리포트 (`experiments/01_tensor_scope/`)**: `exp_01_01_layout_copy.py`, `01_01_tensor_layout_and_copy.ipynb`(헤드리스 실행 `48s`, `0` 오류, PNG `3장` 임베드; Git에는 출력 제거 상태 유지), `README.md`, `REPORT_01_01.md`, `tests/test_exp_01_01_tensor_layout.py`.
+- **핵심 RTX 3070 + CPU 실측 요약**:
+  - **Part A (12 ops) & Part B (7 stages)**: `(storage_offset + sum(i_k * stride_k)) * element_size` 주소 공식 검증, `view` 비연속 `RuntimeError`, `reshape` 암묵적 복사, `expand` `stride=0` 공유 함정, 실제 Imagenette 320 RGB `NumPy -> torch.from_numpy -> permute(2,0,1)` zero-copy 추적 확인.
+  - **Part C (72 rows, `allclose_ok=True` 72/72)**:
+    - RTX 3070 CUDA FP16 `Conv2d` (`bs=32`): `conv2d_64x64_k3` NCHW P50 `0.3928 ms` -> Channels Last compute-only `0.2736 ms`(**1.44x 가속**), stem `conv2d_stem_3x64_k7` `0.8614 ms` -> `0.4838 ms`(**1.78x 가속**).
+    - RTX 3070 CUDA FP32 `Conv2d` (`bs=32`): `conv2d_64x64_k3` convert+compute `0.6909 ms`는 변환 비용(`0.1559 ms`)으로 NCHW(`0.5949 ms`) 대비 **16.1% 느림**.
+    - MatMul(`512x1024 @ 1024x512`): zero-copy `transposed_view`가 `contiguous_ab`와 동등하며, 불필요한 `.contiguous()` 복사는 **+23% GPU / +42% CPU** 오버헤드를 유발함.
+  - **Part D (`ResNet-18` Imagenette 320, 20 rows, `top1_match_rate=1.0`, `gt_top1_acc=0.875` at `bs=32`)**:
+    - CUDA FP16 `bs=32`: NCHW GPU P50 `8.5839 ms` -> Channels Last compute-only **`6.4868 ms`**(**1.32x 가속**, `4,688 FPS`), convert+compute `6.9353 ms`(변환 `0.1230 ms`가 18개 계층에 상각됨).
+    - CUDA FP32 `bs=32`: Channels Last compute-only `14.4031 ms`(**+3.5% 느림**), convert+compute `14.9940 ms`(**+7.7% 느림**).
+    - CUDA `bs=1`: FP32 NCHW(`2.9966 ms`)가 AMP FP16 NCHW(`3.8145 ms`) 및 Channels Last(`3.4439 ms`)보다 빠름(동적 autocast/런치 오버헤드 우세). CPU FP32 `bs=1`은 oneDNN Channels Last에서 `19.5371 ms -> 17.8955 ms`(**1.09x 가속**).
+- 상세 분석은 `experiments/01_tensor_scope/REPORT_01_01.md`에 기록하였으며, 모든 원시 CSV/JSON/PNG/실행 노트북은 Git 제외 경로인 `runs/experiments/01_tensor_scope/exp_01_01/`에 격리되어 있다.
+
 ## Known Limitations & Next Expansion Roadmap
 
 - **현재 환경 제약**:
@@ -65,6 +83,7 @@
   - PyTorch Eager `batch=1` 추론에서는 `autocast(float16)` 캐스팅 오버헤드로 소형/단일 배치 모델의 지연 시간이 오히려 증가할 수 있으므로(NB03·NB04 실측), 실전 배포 속도 검증은 대배치 또는 ONNX Runtime / TensorRT 정적 엔진으로 수행해야 한다.
   - `bop_ycbv`의 `train_real` 분할 아카이브(`.z01` + `.zip`)는 Python 표준 `zipfile`이 미지원하므로 `7-Zip` 또는 `zip -s 0` 수동 병합이 필요하다.
 - **확장 로드맵**:
+  - `experiments/02_detection_lab/` ~ `experiments/07_edge_perception/` — 로보틱스 인지 후속 미니프로젝트(계획 목록 유지, 미구현)
   - `notebooks/05_segmentation/` — DAVIS 2017 / COCO 기반 Semantic·Instance·Video Object Segmentation 실험
   - `notebooks/06_tracking/` — MOT17 기반 Multi-Object Tracking (ByteTrack / BoT-SORT, MOTA/IDF1/HOTA)
   - `notebooks/07_transformer/` — ViT / DETR / DINOv2 어텐션·멀티스케일 표현 및 BOP 6D Pose(Open3D 연계) 실험

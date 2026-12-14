@@ -116,3 +116,16 @@
 - **Reviewer**: `opus-reviewer` (Board `#69`, `gemini-4-neon-high`)
 - **Decision**: **APPROVED FOR PUBLIC PUSH** (`0 [MUST]`, `0 [SHOULD]`; `coordinator`, Board `#70`)
 - **Verified**: `docs/BENCHMARKS.md` 수치를 `runs/benchmarks/nb03_backbone_comparison.json`·`nb04_detection_comparison.json` 및 NB01~NB04 실측 로그와 교차 검증 완료, `tools/dataset_browser/loader.py` `_exact_sample_count()` 및 `docs/ENVIRONMENT_COMPATIBILITY.md` 확인, 전 문서·노트북 한국어 평서체(`~이다. ~하다.`)·빈 출력·위생 검사(`scripts/pre_push_check.py`) 통과.
+
+## Experiment 01-01 Review (Tensor Layout & Copy Analysis)
+
+- **Reviewer**: `opus-reviewer` (Board `#79`; `claude-opus-5-5-medium` 주간 외부 모델 할당량 소진으로 리뷰어 모델을 `gemini-4-neon-high`로 실행)
+- **Decision**: `0 [MUST]`, `3 [SHOULD]` + `2 [NIT]` 전 항목 채택 (`coordinator`, Board `#80`) 및 반영 완료 (`notebooks` `#81`, `viz-tools` `#82`)
+
+| ID | Priority | 항목 | 결정 | 반영 내역 |
+| --- | --- | --- | --- | --- |
+| R0101-1 | `[SHOULD]` | `REPORT_01_01.md` §4.2 CPU Conv2d 결합 행의 P95/P99 열 모호성 해소 | 채택 | CPU FP32 Conv2d 8개 행으로 분리하여 `part_c_op_benchmarks.csv`의 정확한 P50/P95/P99 명시 (`notebooks`) |
+| R0101-2 | `[SHOULD]` | §4.2·§5에 3가지 시스템 해석 보강 (Ampere `tf32_cudnn_enabled=True` 10-bit mantissa drift, Part C 순수 `float16` vs Part D AMP `autocast` VRAM 차이, `mean` 기반 `FPS`와 `P50`/`P99` 꼬리 지연 관계) | 채택 | `experiments/01_tensor_scope/REPORT_01_01.md` §4.2·§5 보강 (`notebooks`) |
+| R0101-3 | `[SHOULD]` | Part D 측정 루프 전 3종 GPU 입력 버퍼(`x_nchw`, `x_noncontig`, `x_nhwc`, `bs=32` 기준 약 `36.75 MB`) 사전 상주 사실을 리포트에 명시 | 채택 | `REPORT_01_01.md` §5에 절대 Peak VRAM 기준선 및 변형 간 상대 비교 해석 명시 (`notebooks`) |
+| R0101-4 | `[NIT]` | `verify_strided_offset_formula` 랜덤 좌표 샘플링에서 첫 중복 시 `break` 대신 제한된 재시도 상한(`max_attempts`) 적용 | 채택 | `experiments/01_tensor_scope/exp_01_01_layout_copy.py` 수정 (`viz-tools`) |
+| R0101-5 | `[NIT]` | `_preprocess_pil_imagenet_batch` 내 미사용 `import torch.nn.functional as F` 제거 | 채택 | `experiments/01_tensor_scope/exp_01_01_layout_copy.py` 정리 (`viz-tools`) |

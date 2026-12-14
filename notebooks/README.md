@@ -29,6 +29,10 @@
 | 07 | [07_transformer/README.md](07_transformer/README.md) | 계층형 비전 트랜스포머 및 자기지도 사전학습 | Imagenette 320, COCO 2017 | Swin, DINOv2, Deformable DETR | 확장 예정 |
 | 08 | [08_tensorrt/README.md](08_tensorrt/README.md) | ONNX 최적화, TensorRT FP16/INT8 양자화, Jetson Orin Nano 배포 | Imagenette 320, COCO 2017 | ResNet-50, MobileNetV3, YOLO11n | 확장 예정 |
 
+## 연계 심화 실험 (`experiments/`)
+
+- [experiments/01_tensor_scope/](../experiments/01_tensor_scope/) — **Experiment 01-01: Tensor Layout & Copy Analysis**. NB01(합성곱 산술·커널·TRF/ERF)의 메모리 시스템 확장편으로, PyTorch Tensor의 논리 Shape과 물리 Storage/Stride 차이, Zero-copy vs 암묵적 복사, NCHW vs Channels Last 연산·`ResNet-18` 추론 지연(GPU Event vs End-to-End P50/P95/P99)을 실측 분석한다. 전체 로드맵 및 공통 계측 규약은 [experiments/README.md](../experiments/README.md)에 정리되어 있다.
+
 ## 실행 전 준비 및 규약
 
 - Jupyter 커널은 `Python 3.11 (donghyunLab)` (`donghyunlab`)을 사용한다.

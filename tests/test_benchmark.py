@@ -351,3 +351,56 @@ def test_plot_benchmark_summary_disambiguates_multiple_batch_sizes(tmp_path: Pat
     assert "resnet18 (bs=1)" in tick_labels
     assert "resnet18 (bs=4)" in tick_labels
     assert out_png.is_file()
+
+
+def test_p99_e2e_metrics_and_environment_metadata(tmp_path: Path) -> None:
+    from tools.benchmark import (
+        BenchmarkRecord,
+        collect_environment_metadata,
+        measure_latency_and_vram,
+        save_benchmark_report,
+    )
+
+    timing = measure_latency_and_vram(
+        lambda: np.ones((16, 16), dtype=np.float32) * 2.0,
+        device="cpu",
+        batch_size=1,
+        warmup_iters=2,
+        measure_iters=10,
+    )
+    assert timing["warmup_iters"] == 2
+    assert timing["measure_iters"] == 10
+    assert timing["latency_p50_ms"] <= timing["latency_p95_ms"] <= timing["latency_p99_ms"]
+    assert timing["e2e_p50_ms"] <= timing["e2e_p95_ms"] <= timing["e2e_p99_ms"]
+    assert timing["e2e_mean_ms"] == pytest.approx(timing["latency_mean_ms"])
+
+    meta = collect_environment_metadata(device="cpu")
+    assert meta["device_resolved"] == "cpu"
+    assert meta["torch_version"]
+    assert "tf32_matmul_enabled" in meta
+    assert "cudnn_version" in meta
+
+    rec = BenchmarkRecord(
+        model_name="resnet18",
+        task="classification",
+        library="torchvision",
+        device="cpu",
+        requested_precision="fp32",
+        effective_precision="fp32",
+        status="ok",
+        latency_mean_ms=timing["latency_mean_ms"],
+        latency_p50_ms=timing["latency_p50_ms"],
+        latency_p95_ms=timing["latency_p95_ms"],
+        latency_p99_ms=timing["latency_p99_ms"],
+        e2e_mean_ms=timing["e2e_mean_ms"],
+        e2e_p50_ms=timing["e2e_p50_ms"],
+        e2e_p95_ms=timing["e2e_p95_ms"],
+        e2e_p99_ms=timing["e2e_p99_ms"],
+        memory_format="channels_last",
+    )
+    paths = save_benchmark_report([rec], run_name="p99_test", runs_root=tmp_path / "runs")
+    with paths["csv"].open("r", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows[0]["memory_format"] == "channels_last"
+    assert float(rows[0]["latency_p99_ms"]) == pytest.approx(timing["latency_p99_ms"])
+    assert float(rows[0]["e2e_p99_ms"]) == pytest.approx(timing["e2e_p99_ms"])
