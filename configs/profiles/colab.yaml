@@ -1,0 +1,33 @@
+name: colab
+description: Google Colab GPU runtime (NVIDIA T4 15 GB VRAM, Turing SM 7.5, Linux)
+device: cuda
+vram_gb: 15
+unified_memory: false
+
+precision:
+  amp: true
+  amp_dtype: float16
+  bf16_supported: false
+  tf32: false
+
+dataloader:
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+
+batch_sizes:
+  classification: 128
+  detection: 8
+  segmentation: 8
+  transformer: 32
+  gradcam: 1
+
+memory:
+  empty_cache_between_models: true
+  max_profiler_active_steps: 3
+  grad_accum_steps: 1
+
+export:
+  tensorrt_preferred: false
+  onnx_opset: 17

@@ -1,0 +1,33 @@
+name: cpu
+description: CPU-only fallback profile for CI, debugging, and machines without CUDA
+device: cpu
+vram_gb: 0
+unified_memory: false
+
+precision:
+  amp: false
+  amp_dtype: float32
+  bf16_supported: false
+  tf32: false
+
+dataloader:
+  num_workers: 2
+  pin_memory: false
+  persistent_workers: false
+  prefetch_factor: 2
+
+batch_sizes:
+  classification: 16
+  detection: 2
+  segmentation: 2
+  transformer: 4
+  gradcam: 1
+
+memory:
+  empty_cache_between_models: false
+  max_profiler_active_steps: 2
+  grad_accum_steps: 1
+
+export:
+  tensorrt_preferred: false
+  onnx_opset: 17

@@ -1,0 +1,33 @@
+name: jetson_orin_nano
+description: NVIDIA Jetson Orin Nano (8 GB unified memory, Ampere SM 8.7, ARM64)
+device: cuda
+vram_gb: 8
+unified_memory: true
+
+precision:
+  amp: true
+  amp_dtype: float16
+  bf16_supported: true
+  tf32: true
+
+dataloader:
+  num_workers: 2
+  pin_memory: false
+  persistent_workers: false
+  prefetch_factor: 2
+
+batch_sizes:
+  classification: 16
+  detection: 2
+  segmentation: 2
+  transformer: 4
+  gradcam: 1
+
+memory:
+  empty_cache_between_models: true
+  max_profiler_active_steps: 2
+  grad_accum_steps: 2
+
+export:
+  tensorrt_preferred: true
+  onnx_opset: 17

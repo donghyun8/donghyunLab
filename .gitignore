@@ -1,0 +1,88 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Config Overrides & Secrets
+configs/paths.local.yaml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+
+# Raw Datasets (preserve metadata & registry only)
+datasets/*
+!datasets/README.md
+!datasets/registry.yaml
+!datasets/.gitkeep
+
+# Model Weights & Binary Artifacts (preserve metadata only)
+model_zoo/*
+!model_zoo/README.md
+!model_zoo/registry.yaml
+!model_zoo/.gitkeep
+model_zoo/weights/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.bin
+*.ckpt
+*.engine
+*.trt
+*.weights
+*.tflite
+*.h5
+*.hdf5
+yolo*.pt
+
+# Experiment Outputs, Caches, FiftyOne DB & Partial Downloads
+runs/
+*.part
+*.tmp
+.cvwb_manifest.json
+fiftyone_db/
+.fiftyone/
+lightning_logs/
+wandb/
+mlruns/
+*.pt.trace.json
+
+# Archives & Heavy Binary Data Outside datasets/
+*.zip
+*.tar
+*.tgz
+*.tar.gz
+*.z0[0-9]
+*.npy
+*.npz
+*.ply
+*.parquet
+
+# Jupyter & Notebooks
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

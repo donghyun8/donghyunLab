@@ -1,0 +1,33 @@
+name: rtx4070_laptop
+description: Laptop NVIDIA GeForce RTX 4070 (8 GB VRAM, Ada Lovelace SM 8.9)
+device: cuda
+vram_gb: 8
+unified_memory: false
+
+precision:
+  amp: true
+  amp_dtype: bfloat16
+  bf16_supported: true
+  tf32: true
+
+dataloader:
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+
+batch_sizes:
+  classification: 64
+  detection: 4
+  segmentation: 4
+  transformer: 16
+  gradcam: 1
+
+memory:
+  empty_cache_between_models: true
+  max_profiler_active_steps: 3
+  grad_accum_steps: 1
+
+export:
+  tensorrt_preferred: false
+  onnx_opset: 17

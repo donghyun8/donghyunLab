@@ -1,0 +1,187 @@
+schema_version: "1.0"
+
+models:
+  resnet18:
+    name: resnet18
+    task: classification
+    library: torchvision
+    model_id: resnet18
+    weights: ResNet18_Weights.DEFAULT
+    input_size: [224, 224]
+    crop_pct: 0.875
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    color_format: RGB
+    num_classes: 1000
+    output_schema: ClassificationOutput
+    estimated_vram_mb: 180
+    fp16_verified: true
+    fp16_notes: Verified safe under CUDA torch.amp.autocast(float16).
+    cache_subdir: torch
+    lightweight: true
+    description: Classic 18-layer residual CNN pretrained on ImageNet-1K; fast baseline for feature visualization and benchmarking.
+    reference: https://pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
+
+  resnet50:
+    name: resnet50
+    task: classification
+    library: torchvision
+    model_id: resnet50
+    weights: ResNet50_Weights.DEFAULT
+    input_size: [224, 224]
+    crop_pct: 0.875
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    color_format: RGB
+    num_classes: 1000
+    output_schema: ClassificationOutput
+    estimated_vram_mb: 350
+    fp16_verified: true
+    fp16_notes: Verified safe under CUDA torch.amp.autocast(float16).
+    cache_subdir: torch
+    lightweight: false
+    description: 50-layer bottleneck ResNet pretrained on ImageNet-1K (Torchvision V2 recipe).
+    reference: https://pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html
+
+  mobilenet_v3_large:
+    name: mobilenet_v3_large
+    task: classification
+    library: torchvision
+    model_id: mobilenet_v3_large
+    weights: MobileNet_V3_Large_Weights.DEFAULT
+    input_size: [224, 224]
+    crop_pct: 0.875
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    color_format: RGB
+    num_classes: 1000
+    output_schema: ClassificationOutput
+    estimated_vram_mb: 160
+    fp16_verified: true
+    fp16_notes: Verified safe under CUDA torch.amp.autocast(float16).
+    cache_subdir: torch
+    lightweight: true
+    description: Lightweight depthwise-separable CNN with Squeeze-and-Excitation blocks for low-latency inference.
+    reference: https://pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_large.html
+
+  fasterrcnn_resnet50_fpn_v2:
+    name: fasterrcnn_resnet50_fpn_v2
+    task: detection
+    library: torchvision
+    model_id: fasterrcnn_resnet50_fpn_v2
+    weights: FasterRCNN_ResNet50_FPN_V2_Weights.DEFAULT
+    input_size: null
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    color_format: RGB
+    num_classes: 91
+    output_schema: DetectionOutput
+    estimated_vram_mb: 950
+    fp16_verified: false
+    fp16_notes: Not FP16-verified; Torchvision RPN, RoIAlign, and FPN post-processing can hit dtype mismatches or numerical instability under float16 autocast.
+    cache_subdir: torch
+    lightweight: false
+    description: Two-stage Faster R-CNN with ResNet-50 FPN v2 backbone pretrained on COCO 2017 (variable input resolution).
+    reference: https://pytorch.org/vision/stable/models/generated/torchvision.models.detection.fasterrcnn_resnet50_fpn_v2.html
+
+  vit_base_patch16_224:
+    name: vit_base_patch16_224
+    task: classification
+    library: timm
+    model_id: vit_base_patch16_224
+    weights: vit_base_patch16_224.augreg2_in21k_ft_in1k
+    input_size: [224, 224]
+    crop_pct: 0.9
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+    color_format: RGB
+    num_classes: 1000
+    output_schema: ClassificationOutput
+    estimated_vram_mb: 650
+    fp16_verified: true
+    fp16_notes: Verified safe under CUDA torch.amp.autocast(float16). Use batch=1 for backward attention/ERF passes on 8 GB VRAM.
+    cache_subdir: timm
+    lightweight: false
+    description: Vision Transformer Base (16x16 patches, 224x224) from timm pretrained on ImageNet-21K and fine-tuned on ImageNet-1K.
+    reference: https://huggingface.co/timm/vit_base_patch16_224.augreg2_in21k_ft_in1k
+
+  timm_resnet50:
+    name: timm_resnet50
+    task: classification
+    library: timm
+    model_id: resnet50.a1_in1k
+    weights: resnet50.a1_in1k
+    input_size: [224, 224]
+    crop_pct: 0.95
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    color_format: RGB
+    num_classes: 1000
+    output_schema: ClassificationOutput
+    estimated_vram_mb: 350
+    fp16_verified: true
+    fp16_notes: Verified safe under CUDA torch.amp.autocast(float16).
+    cache_subdir: timm
+    lightweight: true
+    description: ResNet-50 trained with the timm ResNet Strikes Back A1 recipe on ImageNet-1K.
+    reference: https://huggingface.co/timm/resnet50.a1_in1k
+
+  yolo11n:
+    name: yolo11n
+    task: detection
+    library: ultralytics
+    model_id: yolo11n
+    weights: yolo11n.pt
+    input_size: [640, 640]
+    mean: [0.0, 0.0, 0.0]
+    std: [1.0, 1.0, 1.0]
+    color_format: RGB
+    num_classes: 80
+    output_schema: DetectionOutput
+    estimated_vram_mb: 220
+    fp16_verified: true
+    fp16_notes: Verified safe under CUDA half-precision inference.
+    cache_subdir: ultralytics
+    lightweight: true
+    description: Ultralytics YOLO11 Nano one-stage COCO object detector cached under <model_root>/ultralytics/yolo11n.pt.
+    reference: https://docs.ultralytics.com/models/yolo11/
+
+  yolov8n:
+    name: yolov8n
+    task: detection
+    library: ultralytics
+    model_id: yolov8n
+    weights: yolov8n.pt
+    input_size: [640, 640]
+    mean: [0.0, 0.0, 0.0]
+    std: [1.0, 1.0, 1.0]
+    color_format: RGB
+    num_classes: 80
+    output_schema: DetectionOutput
+    estimated_vram_mb: 220
+    fp16_verified: true
+    fp16_notes: Verified safe under CUDA half-precision inference.
+    cache_subdir: ultralytics
+    lightweight: false
+    description: Ultralytics YOLOv8 Nano one-stage COCO object detector cached under <model_root>/ultralytics/yolov8n.pt.
+    reference: https://docs.ultralytics.com/models/yolov8/
+
+  detr_resnet50:
+    name: detr_resnet50
+    task: detection
+    library: huggingface
+    model_id: facebook/detr-resnet-50
+    weights: facebook/detr-resnet-50
+    input_size: null
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+    color_format: RGB
+    num_classes: 91
+    output_schema: DetectionOutput
+    estimated_vram_mb: 780
+    fp16_verified: false
+    fp16_notes: Not FP16-verified; DETR transformer attention and sinusoidal positional embeddings can produce NaN outputs or dtype mismatches under float16 autocast.
+    cache_subdir: huggingface/hub
+    lightweight: false
+    description: End-to-End Object Detection with Transformers (DETR ResNet-50) via Hugging Face transformers on COCO 2017.
+    reference: https://huggingface.co/facebook/detr-resnet-50

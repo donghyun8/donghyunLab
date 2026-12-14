@@ -1,0 +1,23 @@
+default_profile: rtx3070_8gb
+
+paths:
+  data_root: ./datasets
+  model_root: ./model_zoo/weights
+  runs_root: ./runs
+  cache_root: ./runs/cache
+
+data_subdirs:
+  fiftyone_zoo_datasets: fiftyone_zoo
+
+model_subdirs:
+  torch: torch
+  huggingface: huggingface
+  hf_hub: huggingface/hub
+  timm: timm
+  ultralytics: ultralytics
+  fiftyone_zoo_models: fiftyone
+
+cache_subdirs:
+  ultralytics: ultralytics
+  fiftyone_db: fiftyone/db
+  matplotlib: matplotlib

@@ -1,0 +1,868 @@
+schema_version: "1.1"
+
+datasets:
+  cifar10:
+    name: "CIFAR-10"
+    version: "python-v1"
+    homepage: "https://www.cs.toronto.edu/~kriz/cifar.html"
+    tasks:
+      - image_classification
+    license: "Unspecified (Academic / Research Use)"
+    license_url: "https://www.cs.toronto.edu/~kriz/cifar.html"
+    redistribution_allowed: false
+    annotation_format: "python_pickle_batches"
+    storage_subdir: "cifar10"
+    download_backend: "http"
+    partial_download_supported: false
+    priority: "high"
+    citation: >-
+      Krizhevsky, A. (2009). Learning Multiple Layers of Features from Tiny Images.
+      Technical Report, University of Toronto.
+    splits:
+      all:
+        url: "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz"
+        filename: "cifar-10-python.tar.gz"
+        size_bytes: 170498071
+        compressed_size_mib: 162.6
+        uncompressed_size_mib: 177.0
+        checksum_type: "md5"
+        checksum: "c58f30108f718f92721af3b95e74349a"
+        extract_mode: "tar"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "cifar-10-batches-py"
+        default_download: true
+        description: "60,000 32x32 RGB images across 10 classes (50,000 train in 5 batches + 10,000 test)."
+
+  cifar100:
+    name: "CIFAR-100"
+    version: "python-v1"
+    homepage: "https://www.cs.toronto.edu/~kriz/cifar.html"
+    tasks:
+      - image_classification
+    license: "Unspecified (Academic / Research Use)"
+    license_url: "https://www.cs.toronto.edu/~kriz/cifar.html"
+    redistribution_allowed: false
+    annotation_format: "python_pickle_batches"
+    storage_subdir: "cifar100"
+    download_backend: "http"
+    partial_download_supported: false
+    priority: "high"
+    citation: >-
+      Krizhevsky, A. (2009). Learning Multiple Layers of Features from Tiny Images.
+      Technical Report, University of Toronto.
+    splits:
+      all:
+        url: "https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz"
+        filename: "cifar-100-python.tar.gz"
+        size_bytes: 169001437
+        compressed_size_mib: 161.2
+        uncompressed_size_mib: 177.0
+        checksum_type: "md5"
+        checksum: "eb9058c3a382ffc7106e4002c42a8d85"
+        extract_mode: "tar"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "cifar-100-python"
+        default_download: true
+        description: "60,000 32x32 RGB images across 100 fine classes and 20 coarse superclasses (50,000 train + 10,000 test)."
+
+  cifar10_c:
+    name: "CIFAR-10-C"
+    version: "1.0 (Zenodo 2535967)"
+    homepage: "https://zenodo.org/records/2535967"
+    tasks:
+      - robustness_evaluation
+      - image_classification
+    license: "CC BY 4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    redistribution_allowed: true
+    annotation_format: "numpy_npy"
+    storage_subdir: "cifar10_c"
+    download_backend: "http"
+    partial_download_supported: false
+    priority: "medium"
+    citation: >-
+      Hendrycks, D., & Dietterich, T. (2019). Benchmarking Neural Network Robustness to Common
+      Corruptions and Perturbations. ICLR 2019. DOI: 10.5281/zenodo.2535967.
+    splits:
+      corruptions:
+        url: "https://zenodo.org/records/2535967/files/CIFAR-10-C.tar?download=1"
+        filename: "CIFAR-10-C.tar"
+        size_bytes: 2918471680
+        compressed_size_mib: 2783.3
+        uncompressed_size_mib: 2783.3
+        checksum_type: "md5"
+        checksum: "56bf5dcef84df0e2308c6dcbcbbd8499"
+        extract_mode: "tar"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "CIFAR-10-C"
+        default_download: false
+        description: "19 corruption types x 5 severity levels applied to CIFAR-10 test set (10,000 images each), stored as .npy arrays."
+
+  imagenette_320:
+    name: "Imagenette 2 (320px)"
+    version: "2-320"
+    homepage: "https://github.com/fastai/imagenette"
+    tasks:
+      - image_classification
+    license: "Apache-2.0 (metadata/scripts); ImageNet source terms apply to images"
+    license_url: "https://github.com/fastai/imagenette/blob/master/LICENSE"
+    redistribution_allowed: false
+    annotation_format: "imagenet_folder"
+    storage_subdir: "imagenette"
+    download_backend: "http"
+    partial_download_supported: false
+    priority: "high"
+    citation: >-
+      Howard, J. (2019). Imagenette: A smaller subset of 10 easily classified classes from ImageNet.
+      fast.ai. https://github.com/fastai/imagenette.
+    splits:
+      all:
+        url: "https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz"
+        filename: "imagenette2-320.tgz"
+        size_bytes: 341663724
+        compressed_size_mib: 325.8
+        uncompressed_size_mib: 342.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "tar"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "imagenette2-320"
+        default_download: true
+        description: "10-class ImageNet subset resized with shortest side 320px (9,469 train + 3,925 val images)."
+
+  coco2017:
+    name: "MS COCO 2017"
+    version: "2017"
+    homepage: "https://cocodataset.org/"
+    tasks:
+      - object_detection
+      - instance_segmentation
+      - keypoint_detection
+      - image_captioning
+    license: "CC BY 4.0 (annotations); Flickr Terms of Use / per-image CC licenses (images)"
+    license_url: "https://cocodataset.org/#termsofuse"
+    redistribution_allowed: false
+    annotation_format: "coco_json"
+    storage_subdir: "coco"
+    download_backend: "http"
+    partial_download_supported: true
+    priority: "high"
+    citation: >-
+      Lin, T.-Y., Maire, M., Belongie, S., Hays, J., Perona, P., Ramanan, D., Dollar, P., &
+      Zitnick, C. L. (2014). Microsoft COCO: Common Objects in Context. ECCV 2014.
+    splits:
+      val2017:
+        url: "http://images.cocodataset.org/zips/val2017.zip"
+        filename: "val2017.zip"
+        size_bytes: 815585330
+        compressed_size_mib: 777.8
+        uncompressed_size_mib: 788.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "val2017"
+        default_download: true
+        description: "5,000 validation images across 80 object categories (official HTTP endpoint)."
+      annotations_trainval2017:
+        aliases:
+          - "annotations"
+        url: "http://images.cocodataset.org/annotations/annotations_trainval2017.zip"
+        filename: "annotations_trainval2017.zip"
+        size_bytes: 252907541
+        compressed_size_mib: 241.2
+        uncompressed_size_mib: 796.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "annotations"
+        default_download: true
+        description: "JSON annotations for train2017 and val2017 (instances, person_keypoints, captions)."
+      train2017:
+        url: "http://images.cocodataset.org/zips/train2017.zip"
+        filename: "train2017.zip"
+        size_bytes: 19336861798
+        compressed_size_mib: 18441.1
+        uncompressed_size_mib: 18680.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train2017"
+        default_download: false
+        description: "118,287 training images across 80 object categories."
+      test2017:
+        url: "http://images.cocodataset.org/zips/test2017.zip"
+        filename: "test2017.zip"
+        size_bytes: 6646970404
+        compressed_size_mib: 6339.0
+        uncompressed_size_mib: 6420.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test2017"
+        default_download: false
+        description: "40,670 test images (ground-truth labels withheld for evaluation server)."
+
+  pascal_voc:
+    name: "PASCAL VOC 2007 & 2012"
+    version: "2007 / 2012"
+    homepage: "http://host.robots.ox.ac.uk/pascal/VOC/"
+    tasks:
+      - object_detection
+      - semantic_segmentation
+      - image_classification
+    license: "Flickr Terms of Use (images); annotations/devkit terms unspecified — see official PASCAL VOC page"
+    license_url: "http://host.robots.ox.ac.uk/pascal/VOC/voc2012/index.html"
+    redistribution_allowed: false
+    annotation_format: "pascal_voc_xml"
+    storage_subdir: "pascal_voc"
+    download_backend: "http"
+    partial_download_supported: true
+    priority: "medium"
+    citation: >-
+      Everingham, M., Van Gool, L., Williams, C. K. I., Winn, J., & Zisserman, A. (2010).
+      The Pascal Visual Object Classes (VOC) Challenge. IJCV, 88(2), 303-338.
+    splits:
+      voc2007_trainval:
+        url: "http://host.robots.ox.ac.uk/pascal/VOC/voc2007/VOCtrainval_06-Nov-2007.tar"
+        mirror_url: "https://pjreddie.com/media/files/VOCtrainval_06-Nov-2007.tar"
+        filename: "VOCtrainval_06-Nov-2007.tar"
+        size_bytes: 460032000
+        compressed_size_mib: 438.7
+        uncompressed_size_mib: 460.0
+        checksum_type: "md5"
+        checksum: "c52e279531787c972589f7e41ab4ae64"
+        extract_mode: "tar"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "VOCdevkit/VOC2007/ImageSets/Main/trainval.txt"
+        default_download: false
+        description: "PASCAL VOC 2007 trainval split (5,011 images, 20 object classes, XML boxes + segmentation masks)."
+      voc2007_test:
+        url: "http://host.robots.ox.ac.uk/pascal/VOC/voc2007/VOCtest_06-Nov-2007.tar"
+        mirror_url: "https://pjreddie.com/media/files/VOCtest_06-Nov-2007.tar"
+        filename: "VOCtest_06-Nov-2007.tar"
+        size_bytes: 451020800
+        compressed_size_mib: 430.1
+        uncompressed_size_mib: 450.0
+        checksum_type: "md5"
+        checksum: "b6e924de25625d8de591ea690078ad9f"
+        extract_mode: "tar"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "VOCdevkit/VOC2007/ImageSets/Main/test.txt"
+        default_download: false
+        description: "PASCAL VOC 2007 test split with public ground-truth annotations (4,952 images)."
+      voc2012_trainval:
+        url: "http://host.robots.ox.ac.uk/pascal/VOC/voc2012/VOCtrainval_11-May-2012.tar"
+        mirror_url: "https://pjreddie.com/media/files/VOCtrainval_11-May-2012.tar"
+        filename: "VOCtrainval_11-May-2012.tar"
+        size_bytes: 1999639040
+        compressed_size_mib: 1907.0
+        uncompressed_size_mib: 1990.0
+        checksum_type: "md5"
+        checksum: "6cd6e144f989b92b3379bac3b3de84fd"
+        extract_mode: "tar"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "VOCdevkit/VOC2012/ImageSets/Main/trainval.txt"
+        default_download: false
+        description: "PASCAL VOC 2012 trainval split (11,540 detection images, 2,913 segmentation images, 20 classes)."
+
+  mot17:
+    name: "MOT17 (Multiple Object Tracking 2017)"
+    version: "MOT17"
+    homepage: "https://motchallenge.net/data/MOT17/"
+    tasks:
+      - multi_object_tracking
+      - pedestrian_detection
+    license: "CC BY-NC-SA 3.0 (Non-Commercial Academic Research)"
+    license_url: "https://motchallenge.net/data/MOT17/"
+    redistribution_allowed: false
+    annotation_format: "motchallenge_csv"
+    storage_subdir: "mot17"
+    download_backend: "http"
+    partial_download_supported: false
+    priority: "medium"
+    citation: >-
+      Milan, A., Leal-Taixe, L., Reid, I., Roth, S., & Schindler, K. (2016).
+      MOT16: A Benchmark for Multi-Object Tracking. arXiv:1603.00831.
+    splits:
+      all:
+        url: "https://motchallenge.net/data/MOT17.zip"
+        filename: "MOT17.zip"
+        size_bytes: 5860214001
+        compressed_size_mib: 5588.7
+        uncompressed_size_mib: 5650.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "MOT17"
+        default_download: false
+        description: "14 pedestrian video sequences (7 train + 7 test) with DPM, FRCNN, and SDP public detections and GT tracks."
+
+  davis2017:
+    name: "DAVIS 2017 (Densely Annotated Video Segmentation)"
+    version: "2017-trainval"
+    homepage: "https://davischallenge.org/davis2017/code.html"
+    tasks:
+      - video_object_segmentation
+    license: "CC BY-NC 4.0 (declared in davischallenge.org metadata; research use)"
+    license_url: "https://davischallenge.org/"
+    redistribution_allowed: false
+    annotation_format: "davis_indexed_png"
+    storage_subdir: "davis2017"
+    download_backend: "http"
+    partial_download_supported: true
+    priority: "medium"
+    citation: >-
+      Pont-Tuset, J., Perazzi, F., Caelles, S., Arbelaez, P., Sorkine-Hornung, A., &
+      Van Gool, L. (2017). The 2017 DAVIS Challenge on Video Object Segmentation. arXiv:1704.00675.
+    splits:
+      trainval_480p:
+        url: "https://data.vision.ee.ethz.ch/csergi/share/davis/DAVIS-2017-trainval-480p.zip"
+        filename: "DAVIS-2017-trainval-480p.zip"
+        size_bytes: 832766765
+        compressed_size_mib: 794.2
+        uncompressed_size_mib: 830.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "DAVIS/JPEGImages/480p"
+        default_download: false
+        description: "90 video sequences (60 train + 30 val) at official 480p evaluation resolution with indexed PNG instance masks."
+      trainval_fullres:
+        url: "https://data.vision.ee.ethz.ch/csergi/share/davis/DAVIS-2017-trainval-Full-Resolution.zip"
+        filename: "DAVIS-2017-trainval-Full-Resolution.zip"
+        size_bytes: 2956935323
+        compressed_size_mib: 2820.0
+        uncompressed_size_mib: 2900.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "DAVIS/JPEGImages/Full-Resolution"
+        default_download: false
+        description: "90 video sequences (60 train + 30 val) at original full resolution (1080p/4K) with pixel-accurate masks."
+
+  bop_lm:
+    name: "BOP LineMOD (LM)"
+    version: "bop19-hf"
+    homepage: "https://bop.felk.cvut.cz/datasets/"
+    tasks:
+      - 6d_pose_estimation
+      - 3d_object_detection
+      - instance_segmentation
+    license: "CC BY 4.0"
+    license_url: "https://huggingface.co/datasets/bop-benchmark/lm"
+    redistribution_allowed: true
+    annotation_format: "bop_json_ply"
+    storage_subdir: "bop/lm"
+    download_backend: "huggingface"
+    partial_download_supported: true
+    priority: "medium"
+    citation: >-
+      Hinterstoisser, S., Lepetit, V., Ilic, S., Holzer, S., Bradski, G., Konolige, K., & Navab, N.
+      (2012). Model Based Training, Detection and Pose Estimation of Texture-Less 3D Objects in
+      Heavily Cluttered Scenes. ACCV 2012. Hodan, T., et al. (2018). BOP Benchmark. ECCV 2018.
+    splits:
+      base:
+        repo_id: "bop-benchmark/lm"
+        repo_type: "dataset"
+        filename: "lm_base.zip"
+        allow_patterns:
+          - "lm_base.zip"
+        size_bytes: 10988
+        compressed_size_mib: 0.01
+        uncompressed_size_mib: 0.05
+        checksum_type: "sha256"
+        checksum: "a1d793837d4de0dbd33f04e8b04ce4403c909248c527b2d7d61ef5eac3ef2c39"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: "lm/"
+        extract_root: "camera.json"
+        default_download: false
+        description: "Camera intrinsics, dataset_info.md, and BOP19 test target list (strips internal lm/ prefix on extraction)."
+      models:
+        repo_id: "bop-benchmark/lm"
+        repo_type: "dataset"
+        filename: "lm_models.zip"
+        allow_patterns:
+          - "lm_models.zip"
+        size_bytes: 13721196
+        compressed_size_mib: 13.1
+        uncompressed_size_mib: 35.0
+        checksum_type: "sha256"
+        checksum: "cb5b5366ce620d41800c7941c2e770036c7c13c178514fa07e6a89fda5ff0e7f"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "models"
+        default_download: false
+        description: "15 reconstructed 3D object meshes (.ply) with vertex colors and models_info.json."
+      test_bop19:
+        repo_id: "bop-benchmark/lm"
+        repo_type: "dataset"
+        filename: "lm_test_bop19.zip"
+        allow_patterns:
+          - "lm_test_bop19.zip"
+        size_bytes: 1677069087
+        compressed_size_mib: 1599.4
+        uncompressed_size_mib: 1750.0
+        checksum_type: "sha256"
+        checksum: "f1ba431196065fc57a412cca22122906afec94281515776c70de282e51c0927a"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test"
+        default_download: false
+        description: "BOP19 curated RGB-D test subset with 6D pose GT and segmentation masks."
+      train_pbr:
+        repo_id: "bop-benchmark/lm"
+        repo_type: "dataset"
+        filename: "lm_train_pbr.zip"
+        allow_patterns:
+          - "lm_train_pbr.zip"
+        size_bytes: 21797196200
+        compressed_size_mib: 20787.4
+        uncompressed_size_mib: 23000.0
+        checksum_type: "sha256"
+        checksum: "b7814cc0cd8b6f0d9dddff7b3ded2a189eacfd2c19fa10b3e332f022930551a9"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_pbr"
+        default_download: false
+        description: "50,000 synthetic PBR RGB-D training images rendered with BlenderProc4BOP."
+      test_all:
+        repo_id: "bop-benchmark/lm"
+        repo_type: "dataset"
+        filename: "lm_test_all.zip"
+        allow_patterns:
+          - "lm_test_all.zip"
+        size_bytes: 10307252420
+        compressed_size_mib: 9829.8
+        uncompressed_size_mib: 10800.0
+        checksum_type: "sha256"
+        checksum: "28e65e9530b94a87c35f33cba81e8f37bc4d59f95755573dea6e9ca0492f00fe"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test"
+        default_download: false
+        description: "Complete LineMOD RGB-D test sequences across all 15 scenes."
+
+  bop_ycbv:
+    name: "BOP YCB-Video (YCB-V)"
+    version: "bop19-hf"
+    homepage: "https://bop.felk.cvut.cz/datasets/"
+    tasks:
+      - 6d_pose_estimation
+      - 3d_object_detection
+      - instance_segmentation
+    license: "MIT"
+    license_url: "https://huggingface.co/datasets/bop-benchmark/ycbv"
+    redistribution_allowed: true
+    annotation_format: "bop_json_ply"
+    storage_subdir: "bop/ycbv"
+    download_backend: "huggingface"
+    partial_download_supported: true
+    priority: "low"
+    citation: >-
+      Xiang, Y., Schmidt, T., Narayanan, V., & Fox, D. (2018). PoseCNN: A Convolutional Neural
+      Network for 6D Object Pose Estimation in Cluttered Scenes. RSS 2018.
+    splits:
+      base:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_base.zip"
+        allow_patterns:
+          - "ycbv_base.zip"
+        size_bytes: 15805
+        compressed_size_mib: 0.02
+        uncompressed_size_mib: 0.08
+        checksum_type: "sha256"
+        checksum: "98440f8bd403100b21cf11a6729fabe8b3d5ce714472edc57a18b7f1fcd4bb18"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: "ycbv/"
+        extract_root: "camera_uw.json"
+        default_download: false
+        description: "Camera parameters (uw/cmu), dataset_info.md, and BOP19 test target list (strips internal ycbv/ prefix)."
+      models:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_models.zip"
+        allow_patterns:
+          - "ycbv_models.zip"
+        size_bytes: 524634729
+        compressed_size_mib: 500.3
+        uncompressed_size_mib: 680.0
+        checksum_type: "sha256"
+        checksum: "1e517a9b513cadb8eaf406ac3ce3c5f1d6fc4a80161c866b4e2a73d13de5e554"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "models"
+        default_download: false
+        description: "21 YCB textured 3D object models (.ply + texture maps) and models_info.json."
+      test_bop19:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_test_bop19.zip"
+        allow_patterns:
+          - "ycbv_test_bop19.zip"
+        size_bytes: 660198701
+        compressed_size_mib: 629.6
+        uncompressed_size_mib: 700.0
+        checksum_type: "sha256"
+        checksum: "c0c11251849877e7b2f373f6c7acf54739dc69d0fb2649c20050ca977bf5513d"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test"
+        default_download: false
+        description: "BOP19 curated test subset (900 RGB-D keyframes across 12 real scenes)."
+      train_pbr:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_train_pbr.zip"
+        allow_patterns:
+          - "ycbv_train_pbr.zip"
+        size_bytes: 20980007391
+        compressed_size_mib: 20008.1
+        uncompressed_size_mib: 22000.0
+        checksum_type: "sha256"
+        checksum: "e665a23140dfcf55eb19c439cf2eaad272ca5e8a1f39c32f13bfaad7ca50120f"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_pbr"
+        default_download: false
+        description: "50,000 synthetic PBR RGB-D training images rendered with BlenderProc4BOP."
+      test_all:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_test_all.zip"
+        allow_patterns:
+          - "ycbv_test_all.zip"
+        size_bytes: 14969383039
+        compressed_size_mib: 14275.9
+        uncompressed_size_mib: 15500.0
+        checksum_type: "sha256"
+        checksum: "fea2ab5f18aba1857acd320827cec10d9dbf258e4940ea4b52f5dd51cb2356a7"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test"
+        default_download: false
+        description: "All real test video frames (12 scenes)."
+      train_synt:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_train_synt.zip"
+        allow_patterns:
+          - "ycbv_train_synt.zip"
+        size_bytes: 21549308904
+        compressed_size_mib: 20551.0
+        uncompressed_size_mib: 23000.0
+        checksum_type: "sha256"
+        checksum: "d0bafcb38d0d52577a56d4ebd7bd906c22629b3ed7cda03c1c657a16e95065f4"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_synt"
+        default_download: false
+        description: "80,000 original OpenGL synthetic training images."
+      train_real_z01:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_train_real.z01"
+        allow_patterns:
+          - "ycbv_train_real.z01"
+        multipart_group: "train_real"
+        size_bytes: 48318382080
+        compressed_size_mib: 46080.0
+        uncompressed_size_mib: 0.0
+        checksum_type: "sha256"
+        checksum: "3cc7ea639717ce6c5498652d1505304ee0a422be519499a3480a3212a385b0c4"
+        extract_mode: "manual_multipart"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_real"
+        default_download: false
+        description: "First data volume (.z01) of split ZIP archive; download with ycbv_train_real.zip and extract via 7-Zip or zip -s 0 (unsupported by Python zipfile)."
+      train_real_zip:
+        repo_id: "bop-benchmark/ycbv"
+        repo_type: "dataset"
+        filename: "ycbv_train_real.zip"
+        allow_patterns:
+          - "ycbv_train_real.zip"
+        multipart_group: "train_real"
+        size_bytes: 27404732247
+        compressed_size_mib: 26135.2
+        uncompressed_size_mib: 75000.0
+        checksum_type: "sha256"
+        checksum: "53070051f621f8e53a7b79c1e1c8c758d54a54264fe52821fa731aac7686bf4c"
+        extract_mode: "manual_multipart"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_real"
+        default_download: false
+        description: "Final volume (.zip) holding the central directory of split ZIP archive; download with ycbv_train_real.z01 and extract via 7-Zip or zip -s 0 (unsupported by Python zipfile)."
+
+  bop_tless:
+    name: "BOP T-LESS (Texture-Less Objects)"
+    version: "bop19-hf"
+    homepage: "https://bop.felk.cvut.cz/datasets/"
+    tasks:
+      - 6d_pose_estimation
+      - 3d_object_detection
+      - instance_segmentation
+    license: "CC BY 4.0"
+    license_url: "https://huggingface.co/datasets/bop-benchmark/tless"
+    redistribution_allowed: true
+    annotation_format: "bop_json_ply"
+    storage_subdir: "bop/tless"
+    download_backend: "huggingface"
+    partial_download_supported: true
+    priority: "low"
+    citation: >-
+      Hodan, T., Haluza, P., Obdrzalek, S., Matas, J., Lourakis, M., & Zabulis, X. (2017).
+      T-LESS: An RGB-D Dataset for 6D Pose Estimation of Texture-Less Objects. WACV 2017.
+    splits:
+      base:
+        repo_id: "bop-benchmark/tless"
+        repo_type: "dataset"
+        filename: "tless_base.zip"
+        allow_patterns:
+          - "tless_base.zip"
+        size_bytes: 49597
+        compressed_size_mib: 0.05
+        uncompressed_size_mib: 0.2
+        checksum_type: "sha256"
+        checksum: "dd70ca884b7c471a530a952f70c5ab2c212f3d2c2f371be86397442b97d70a7e"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: "tless/"
+        extract_root: "camera_primesense.json"
+        default_download: false
+        description: "Camera intrinsics (PrimeSense), dataset_info.md, and BOP test target list (strips internal tless/ prefix)."
+      models:
+        repo_id: "bop-benchmark/tless"
+        repo_type: "dataset"
+        filename: "tless_models.zip"
+        allow_patterns:
+          - "tless_models.zip"
+        size_bytes: 33468762
+        compressed_size_mib: 31.9
+        uncompressed_size_mib: 90.0
+        checksum_type: "sha256"
+        checksum: "6a29c59766b8d2af05e62e71739f0ca7243ad81bc3c7f9a24925504a8cb37928"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "models_cad"
+        default_download: false
+        description: "30 texture-less industrial 3D CAD and reconstructed object meshes (.ply under models_cad/, models_reconst/, models_eval/)."
+      test_primesense_bop19:
+        repo_id: "bop-benchmark/tless"
+        repo_type: "dataset"
+        filename: "tless_test_primesense_bop19.zip"
+        allow_patterns:
+          - "tless_test_primesense_bop19.zip"
+        size_bytes: 825276992
+        compressed_size_mib: 787.1
+        uncompressed_size_mib: 880.0
+        checksum_type: "sha256"
+        checksum: "1a18f6bbfb5ac4ced8529f7a35225adfed88c0f62ef38067933e2b541ef1d00b"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test_primesense"
+        default_download: false
+        description: "BOP19 curated PrimeSense RGB-D test subset (1,000 images across 20 cluttered scenes)."
+      train_primesense:
+        repo_id: "bop-benchmark/tless"
+        repo_type: "dataset"
+        filename: "tless_train_primesense.zip"
+        allow_patterns:
+          - "tless_train_primesense.zip"
+        size_bytes: 2486152818
+        compressed_size_mib: 2371.0
+        uncompressed_size_mib: 2650.0
+        checksum_type: "sha256"
+        checksum: "7262fdf0e9de09cf5d051ca108d860c7c5fd563ee58496751e970458c6897ba1"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_primesense"
+        default_download: false
+        description: "Real PrimeSense RGB-D training images of isolated objects on a turntable."
+      train_render_reconst:
+        repo_id: "bop-benchmark/tless"
+        repo_type: "dataset"
+        filename: "tless_train_render_reconst.zip"
+        allow_patterns:
+          - "tless_train_render_reconst.zip"
+        size_bytes: 2879339888
+        compressed_size_mib: 2746.0
+        uncompressed_size_mib: 3100.0
+        checksum_type: "sha256"
+        checksum: "0b01d53a5869e2c83e19ca8a957e51781287b24eceeb2316e7b8c02eda02ff44"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_render_reconst"
+        default_download: false
+        description: "OpenGL-rendered training images using reconstructed 3D object models."
+      train_pbr:
+        repo_id: "bop-benchmark/tless"
+        repo_type: "dataset"
+        filename: "tless_train_pbr.zip"
+        allow_patterns:
+          - "tless_train_pbr.zip"
+        size_bytes: 22992204635
+        compressed_size_mib: 21927.1
+        uncompressed_size_mib: 24500.0
+        checksum_type: "sha256"
+        checksum: "f1f48e90eaa0ab20059740240169dd872d51a1dca3f0ecc4b330d8ee92f6c2d6"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train_pbr"
+        default_download: false
+        description: "50,000 synthetic PBR RGB-D training images rendered with BlenderProc4BOP."
+      test_primesense_all:
+        repo_id: "bop-benchmark/tless"
+        repo_type: "dataset"
+        filename: "tless_test_primesense_all.zip"
+        allow_patterns:
+          - "tless_test_primesense_all.zip"
+        size_bytes: 8330530161
+        compressed_size_mib: 7944.6
+        uncompressed_size_mib: 8800.0
+        checksum_type: "sha256"
+        checksum: "ee2cbf634158cf940383247b45ab663cd6bd9dbe79e45f90eabd79aed5a04f9c"
+        extract_mode: "zip"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test_primesense"
+        default_download: false
+        description: "Complete PrimeSense RGB-D test set (10,080 images across 20 scenes)."
+
+  open_images_v7:
+    name: "Open Images Dataset V7"
+    version: "v7"
+    homepage: "https://storage.googleapis.com/openimages/web/index.html"
+    tasks:
+      - object_detection
+      - instance_segmentation
+      - image_classification
+      - visual_relationships
+      - point_labels
+    license: "CC BY 4.0 (annotations); CC BY 2.0 (images via Flickr)"
+    license_url: "https://storage.googleapis.com/openimages/web/factsfigures.html"
+    redistribution_allowed: false
+    annotation_format: "open_images_csv_fiftyone"
+    storage_subdir: "open_images_v7"
+    download_backend: "fiftyone_zoo"
+    partial_download_supported: true
+    priority: "low"
+    citation: >-
+      Kuznetsova, A., Rom, H., Alldrin, N., Uijlings, J., Krasin, I., Pont-Tuset, J., Kamali, S.,
+      Popov, S., Malloci, M., Kolesnikov, A., Duerig, T., & Ferrari, V. (2020). The Open Images
+      Dataset V4: Unified Image Classification, Object Detection, and Visual Relationship Detection
+      at Scale. IJCV, 128, 1956-1981.
+    splits:
+      validation_sample:
+        zoo_dataset: "open-images-v7"
+        zoo_split: "validation"
+        default_max_samples: 500
+        label_types:
+          - detections
+          - segmentations
+        size_bytes: null
+        compressed_size_mib: 150.0
+        uncompressed_size_mib: 150.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "none"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "validation"
+        default_download: false
+        description: "Partial validation sample (default 500 images, class/sample-filterable) downloaded via FiftyOne Zoo into explicit dataset_dir."
+      validation:
+        zoo_dataset: "open-images-v7"
+        zoo_split: "validation"
+        default_max_samples: null
+        label_types:
+          - detections
+          - segmentations
+          - classifications
+        size_bytes: null
+        compressed_size_mib: 12288.0
+        uncompressed_size_mib: 12288.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "none"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "validation"
+        default_download: false
+        description: "Full validation split (41,620 images across 600 boxable / 350 maskable classes)."
+      test:
+        zoo_dataset: "open-images-v7"
+        zoo_split: "test"
+        default_max_samples: null
+        label_types:
+          - detections
+          - segmentations
+          - classifications
+        size_bytes: null
+        compressed_size_mib: 36864.0
+        uncompressed_size_mib: 36864.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "none"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "test"
+        default_download: false
+        description: "Full test split (125,436 images)."
+      train:
+        zoo_dataset: "open-images-v7"
+        zoo_split: "train"
+        default_max_samples: null
+        label_types:
+          - detections
+          - segmentations
+          - classifications
+        size_bytes: null
+        compressed_size_mib: 525312.0
+        uncompressed_size_mib: 525312.0
+        checksum_type: null
+        checksum: null
+        extract_mode: "none"
+        extract_to: "."
+        strip_prefix: null
+        extract_root: "train"
+        default_download: false
+        description: "Full training split (1,743,042 images; partial class/sample download strongly recommended)."
