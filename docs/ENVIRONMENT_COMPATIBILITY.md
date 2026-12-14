@@ -69,3 +69,16 @@
 
 - Windows PyTorch `DataLoader`는 `spawn` 방식을 사용하므로, `Dataset` 클래스와 `collate_fn`은 노트북 셀 내부가 아니라 `src/cvwb/` 모듈에 정의하고 스크립트 진입점은 `if __name__ == "__main__":`으로 보호한다.
 - RTX 3070 8 GB 환경(`configs/profiles/rtx3070_8gb.yaml`)은 Windows 노트북 재실행 안전성을 위해 `num_workers: 2`, `persistent_workers: false`, `amp: true` (`float16`), 모델 전환 시 `del` + `gc.collect()` + `torch.cuda.empty_cache()`를 기본 운용 기준으로 사용한다.
+
+### 3.5 Windows FiftyOne WiredTiger `estimated_document_count()` Quirk
+
+- 실측 검증 과정에서 Windows 환경의 FiftyOne `1.22.1` + `fiftyone-db 1.4.1` 조합에서 `mongod`가 종료 후 재기동될 때 `len(dataset)` / `dataset.count()`가 내부적으로 호출하는 MongoDB `estimated_document_count()`가 `0`으로 초기화되는 현상을 확인하였다 (실제 샘플 문서는 `count_documents({})` 기준으로 정상 보존됨).
+- `tools/dataset_browser/loader.py`는 `_exact_sample_count(dataset)` 헬퍼(`dataset.count("id")`)를 사용하여 재실행 시에도 정확한 샘플 수와 중복 등록 방지를 보장한다 (`cvwb_cifar10_test`, `cvwb_imagenette_val`, `cvwb_coco2017_val` 실측 통과).
+- 모든 FiftyOne WiredTiger 데이터 파일은 `runs/cache/fiftyone/db`에만 생성되며, 사용자 홈 디렉터리의 기본 `.fiftyone` 경로는 생성되지 않음을 확인하였다.
+
+### 3.6 RTX 3070 `batch=1` PyTorch Eager `autocast(float16)` Observations
+
+- NB03(분류 백본 3종) 및 NB04(객체 탐지기 3종)의 RTX 3070 `batch=1` PyTorch Eager 벤치마크에서 다음 특성이 실측되었다.
+  - 연산 비중이 큰 2-stage 고해상도 탐지기(`fasterrcnn_resnet50_fpn_v2`)는 `batch=1`에서도 `autocast(float16)` 적용 시 `80.09 ms -> 53.27 ms`(**1.50x 가속**)를 달성하였다.
+  - 반면 `resnet50`, `mobilenet_v3_large`, `vit_base_patch16_224`, `yolo11n`, `detr_resnet50`은 `batch=1` Eager 실행에서 동적 `autocast` 캐스팅·디스패치 오버헤드가 Tensor Core 연산 절감분을 상회하여 FP32가 더 낮은 지연 시간을 기록하였다.
+  - 따라서 `batch=1` 실시간 저지연 최적화는 동적 `autocast` 대신 ONNX Runtime / TensorRT FP16 정적 엔진 변환(`notebooks/08_tensorrt/`) 또는 대배치(`batch>=16`) FP16 추론으로 검증하는 것이 타당하다.

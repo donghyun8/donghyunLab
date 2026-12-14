@@ -299,6 +299,17 @@ def _get_or_create_dataset(
     return dataset, False
 
 
+def _exact_sample_count(dataset: Any) -> int:
+    """Return exact sample count, avoiding stale WiredTiger estimated_document_count on Windows."""
+    count_fn = getattr(dataset, "count", None)
+    if callable(count_fn):
+        try:
+            return int(count_fn("id"))
+        except Exception:  # noqa: BLE001
+            pass
+    return int(len(dataset))
+
+
 def register_cifar10(
     dataset_name: str = "cvwb_cifar10_test",
     split: str = "test",
@@ -337,7 +348,7 @@ def register_cifar10(
         dataset_name=dataset_name,
         source_key="cifar10",
         split=split,
-        num_samples=len(dataset),
+        num_samples=_exact_sample_count(dataset),
         reused_existing=reused,
         source_dir=source_dir,
     )
@@ -378,7 +389,7 @@ def register_imagenette(
         dataset_name=dataset_name,
         source_key="imagenette_320",
         split=split,
-        num_samples=len(dataset),
+        num_samples=_exact_sample_count(dataset),
         reused_existing=reused,
         source_dir=source_dir,
     )
@@ -428,7 +439,7 @@ def register_coco2017_val(
         dataset_name=dataset_name,
         source_key="coco2017_val",
         split="val2017",
-        num_samples=len(dataset),
+        num_samples=_exact_sample_count(dataset),
         reused_existing=reused,
         source_dir=source_dir,
     )
